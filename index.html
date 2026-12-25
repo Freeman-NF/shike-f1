@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾刻 SHIKE · 专注计时盘</title>
+<style>
+  :root{
+    --bg:#080d14; --surface:#101823; --surface2:#0c131c;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+    --cream:#f2ede3; --muted:#9aa6b5; --dim:#6a7688;
+    --amber:#f2b45e; --amber-soft:rgba(242,180,94,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{
+    background:
+      radial-gradient(1100px 560px at 80% -12%, rgba(242,180,94,.10), transparent 62%),
+      radial-gradient(900px 520px at -5% 30%, rgba(56,86,128,.20), transparent 60%),
+      var(--bg);
+    color:var(--cream);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(242,180,94,.35);color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 36px}
+
+  /* ---------- header ---------- */
+  .site-head{
+    position:sticky;top:0;z-index:30;
+    background:rgba(8,13,20,.74);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent;
+    transition:border-color .2s, background .2s;
+  }
+  .site-head.scrolled{border-bottom-color:var(--line);background:rgba(8,13,20,.9)}
+  .head-in{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .brand{display:flex;align-items:center;gap:13px}
+  .brand img{width:40px;height:40px;display:block}
+  .brand .wm{display:flex;flex-direction:column;line-height:1.15}
+  .brand b{font-size:23px;letter-spacing:6px;font-weight:800}
+  .brand span{color:var(--amber);font-size:10.5px;letter-spacing:4px;margin-top:4px}
+  nav{display:flex;gap:36px;font-size:14.5px;color:var(--muted)}
+  nav a{position:relative;padding:6px 0;transition:color .15s}
+  nav a:hover{color:var(--cream)}
+  nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+  nav a:hover::after{transform:scaleX(1)}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.04fr .96fr;gap:56px;align-items:center;padding:66px 0 74px}
+  .kicker{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(242,180,94,.42);background:rgba(242,180,94,.06);color:var(--amber);font-size:12.5px;letter-spacing:3px;padding:8px 16px;border-radius:999px;margin-bottom:28px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px rgba(242,180,94,.9)}
+  .hero h1{font-size:clamp(50px, 6.2vw, 82px);line-height:1.12;letter-spacing:2px;font-weight:800}
+  .hero h1 em{font-style:normal;color:var(--amber);text-shadow:0 0 40px rgba(242,180,94,.25)}
+  .hero .lead{margin-top:26px;font-size:17.5px;line-height:1.95;color:var(--muted);max-width:470px}
+  .btns{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 30px;border-radius:999px;font-size:15.5px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--cream);font-family:inherit;transition:.18s}
+  .btn:hover{border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:var(--amber);color:#1b1408;font-weight:700;border-color:transparent;box-shadow:0 12px 30px rgba(242,180,94,.28)}
+  .btn.primary:hover{background:#ffc678;border-color:transparent}
+  .hero-visual{position:relative}
+  .hero-visual::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(closest-side, rgba(242,180,94,.20), transparent 72%);filter:blur(40px);pointer-events:none}
+  .hero-img{position:relative;border-radius:32px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 50px 100px rgba(0,0,0,.55)}
+  .hero-img img{display:block;width:100%;height:auto}
+  .hero-img::after{content:"";position:absolute;inset:0;border-radius:32px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+
+  /* ---------- band ---------- */
+  .band{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 0 8px}
+  .feat{background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.008));border:1px solid var(--line);border-radius:20px;padding:24px 24px 26px;transition:border-color .2s, transform .2s}
+  .feat:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .feat .no{display:block;font-size:11px;letter-spacing:3px;color:var(--amber);margin-bottom:14px;font-variant-numeric:tabular-nums}
+  .feat b{display:block;font-size:17px;margin-bottom:9px;letter-spacing:.5px}
+  .feat span.d{font-size:13.5px;color:var(--muted);line-height:1.8}
+
+  /* ---------- sections ---------- */
+  section{padding:92px 0 0}
+  .eyebrow{display:block;font-size:11.5px;letter-spacing:4px;color:var(--amber);margin-bottom:14px}
+  .h2{font-size:clamp(28px, 3.2vw, 40px);font-weight:800;letter-spacing:2px;line-height:1.25;margin-bottom:16px}
+  .sub{color:var(--muted);font-size:15.5px;line-height:1.9;max-width:640px}
+
+  /* ---------- product ---------- */
+  .prod-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
+  .prod .sub{max-width:520px}
+  .tagline{display:inline-block;margin-top:22px;font-size:13px;color:var(--dim);letter-spacing:1px}
+  .spec-card{border:1px solid var(--line);border-radius:24px;background:linear-gradient(165deg,#131c28,#0c131c 75%);padding:10px 30px 20px}
+  .spec-card .gh{font-size:11.5px;letter-spacing:3px;color:var(--dim);padding:18px 0 4px}
+  .spec{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:17px 0;border-bottom:1px solid var(--line)}
+  .spec:last-of-type{border-bottom:none}
+  .spec dt{font-size:14px;color:var(--muted);letter-spacing:1px}
+  .spec dd{font-size:19px;font-weight:700;letter-spacing:.5px;text-align:right}
+  .spec dd small{font-size:12px;font-weight:400;color:var(--dim);margin-left:6px}
+  .spec-note{font-size:12.5px;color:var(--dim);line-height:1.9;padding:14px 0 0;border-top:1px solid var(--line)}
+
+  /* ---------- try ---------- */
+  .exp{margin-top:44px;background:linear-gradient(160deg,#152030,#0d141e 72%);border:1px solid var(--line2);border-radius:32px;padding:46px 48px;display:grid;grid-template-columns:420px 1fr;gap:56px;align-items:center;position:relative;box-shadow:0 40px 90px rgba(0,0,0,.42)}
+  .exp-tag{position:absolute;top:26px;right:30px;font-size:11.5px;letter-spacing:2px;color:var(--amber);border:1px solid rgba(242,180,94,.4);border-radius:999px;padding:5px 13px}
+  .disc{position:relative;width:min(400px, 100%);aspect-ratio:1;margin:0 auto}
+  .disc .glow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle, rgba(242,180,94,.22), rgba(242,180,94,0) 68%)}
+  .disc svg{position:relative;width:100%;height:100%;transform:rotate(-90deg);display:block}
+  .disc .track{stroke:rgba(255,255,255,.08)}
+  .disc .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .disc .time{font-size:56px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums}
+  .disc .state{font-size:14.5px;color:var(--amber);letter-spacing:2px;text-align:center;max-width:260px}
+  .ctl h3{font-size:22px;margin-bottom:18px;letter-spacing:1px}
+  .chips{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+  .chip{padding:10px 18px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;color:var(--muted);cursor:pointer;background:transparent;font-family:inherit;transition:.15s}
+  .chip:hover{border-color:var(--line2);color:var(--cream)}
+  .chip.on{border-color:var(--amber);color:var(--amber);background:rgba(242,180,94,.08)}
+  .ctlon{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .meta{margin-top:28px;font-size:13.5px}
+  .meta div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+  .meta div:last-child{border-bottom:none}
+  .meta span{color:var(--dim)}
+  .meta b{color:var(--muted);font-weight:500;text-align:right}
+  .meta b i{font-style:normal;color:var(--amber)}
+
+  /* ---------- works ---------- */
+  .works{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+  .work{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#0d141e;transition:border-color .2s, transform .2s}
+  .work:hover{border-color:var(--line2);transform:translateY(-3px)}
+  .work .media{aspect-ratio:16/11;background:#0a1019;display:flex;align-items:center;justify-content:center}
+  .work img{display:block;width:100%;height:100%;object-fit:contain}
+  .work video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+  .work .cap{padding:16px 22px;color:var(--muted);font-size:13.5px}
+
+  footer{margin-top:96px;border-top:1px solid var(--line);padding:34px 0 50px;color:var(--dim);font-size:12.5px;line-height:1.9;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+
+  /* entrance */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .hero > *{animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) both}
+  .hero-visual{animation-delay:.1s}
+  .band .feat{animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) both}
+  .band .feat:nth-child(2){animation-delay:.08s}
+  .band .feat:nth-child(3){animation-delay:.16s}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+
+  /* ---------- embed mode: only the experience card ---------- */
+  body.embed{background:#0a0e14}
+  body.embed .wrap{max-width:none;padding:26px 30px}
+  body.embed .site-head, body.embed .hero, body.embed .band, body.embed .prod, body.embed .works-sec, body.embed footer{display:none}
+  body.embed section{padding:0}
+  body.embed .try .eyebrow, body.embed .try .h2, body.embed .try .sub, body.embed .try .exp-tag{display:none}
+  body.embed .exp{margin-top:0;min-height:calc(100vh - 52px)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px){
+    .wrap{padding:0 22px}
+    .hero{grid-template-columns:1fr;gap:36px;padding:44px 0 54px}
+    .hero .lead{max-width:560px}
+    .band{grid-template-columns:1fr}
+    .prod-grid{grid-template-columns:1fr;gap:32px}
+    .exp{grid-template-columns:1fr;gap:34px;padding:30px 26px}
+    .exp-tag{position:static;display:inline-block;margin-bottom:18px}
+    .disc{width:min(330px, 80vw)}
+    .works{grid-template-columns:1fr}
+    footer{flex-direction:column;gap:10px}
+    nav{gap:22px;font-size:13.5px}
+    .brand b{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<header class="site-head" id="siteHead">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="拾刻 首页">
+      <img src="assets/logo_mark.png" alt="拾刻标志">
+      <span class="wm"><b>拾刻</b><span>SHIKE · FOCUS</span></span>
+    </a>
+    <nav>
+      <a href="#product">产品</a>
+      <a href="#try">试一试</a>
+      <a href="#works">作品</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero" id="top">
+    <div>
+      <span class="kicker">拾刻 F1 专注计时盘</span>
+      <h1>时间，<br>交给<em>一圈光</em>。</h1>
+      <p class="lead">为容易分心的自习者设计。把手机放进盘中，一圈琥珀色的光替你走完这一小时；中途拿起手机，它停下来等你。</p>
+      <div class="btns">
+        <a class="btn primary" href="#try">试一试</a>
+        <a class="btn" href="#product">了解产品</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img"><img src="assets/product_square.png" alt="拾刻 F1 专注盘 3D 概念模型"></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="feat"><span class="no">01</span><b>不显示数字</b><span class="d">不需要盯着倒计时，抬眼一圈光就知道还剩多久。</span></div>
+    <div class="feat"><span class="no">02</span><b>拿起手机就暂停</b><span class="d">盘中感应到手机被拿走，光环停在原地等你放回。</span></div>
+    <div class="feat"><span class="no">03</span><b>不连 App 也不刷屏</b><span class="d">一枚实体键，按一下暂停或继续；到点整圈亮起。</span></div>
+  </div>
+
+  <section class="prod" id="product">
+    <div class="prod-grid">
+      <div>
+        <span class="eyebrow">DESIGN</span>
+        <h2 class="h2">一件只做一件事的桌面小物</h2>
+        <p class="sub">拾刻 F1 专注盘：哑光深蓝机身、暖铜色包边、顶面一圈琥珀色光环，正面一枚实体键。不用解锁手机，不用打开任何 App——学习时，把手机放进盘中就够了。</p>
+        <span class="tagline">时间，交给一圈光。</span>
+      </div>
+      <div class="spec-card">
+        <div class="gh">产品规格 · 概念设计</div>
+        <dl>
+          <div class="spec"><dt>圆盘直径</dt><dd>120<small>mm</small></dd></div>
+          <div class="spec"><dt>机身高度</dt><dd>30<small>mm</small></dd></div>
+          <div class="spec"><dt>顶面</dt><dd>整圈琥珀光环</dd></div>
+          <div class="spec"><dt>正面</dt><dd>铜色实体键</dd></div>
+        </dl>
+        <div class="spec-note">3D 概念模型 · 概念设计 · 非实物硬件；尺寸取自概念模型，尚未制作实物。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="try" id="try">
+    <span class="eyebrow">TRY IT</span>
+    <h2 class="h2">试一试：专注盘交互模拟</h2>
+    <p class="sub">拖动或点选时长，点「放下手机」看光环开始走；点「拿起手机」看它暂停并记下一次打断。以下为网页交互模拟，非实体硬件实测。</p>
+    <div class="exp">
+      <span class="exp-tag">概念演示 · 交互模拟</span>
+      <div class="disc">
+        <div class="glow"></div>
+        <svg viewBox="0 0 400 400">
+          <circle class="track" cx="200" cy="200" r="150" fill="none" stroke-width="16"/>
+          <circle id="ring" cx="200" cy="200" r="150" fill="none" stroke="#f2b45e" stroke-width="16"
+                  stroke-linecap="round" stroke-dasharray="942.48" stroke-dashoffset="942.48"/>
+        </svg>
+        <div class="center">
+          <div class="time" id="timeTxt">25:00</div>
+          <div class="state" id="stateTxt">等待手机放下</div>
+        </div>
+      </div>
+      <div class="ctl">
+        <h3>这一轮要专注多久？</h3>
+        <div class="chips" id="chips">
+          <button class="chip" data-min="15">15 分钟</button>
+          <button class="chip on" data-min="25">25 分钟</button>
+          <button class="chip" data-min="45">45 分钟</button>
+          <button class="chip" data-min="60">60 分钟</button>
+        </div>
+        <div class="ctlon">
+          <button class="btn primary" id="mainBtn">放下手机，开始</button>
+          <button class="btn" id="resetBtn">重置</button>
+        </div>
+        <div class="meta">
+          <div><span>状态</span><b id="mState">等待中</b></div>
+          <div><span>已打断</span><b><i id="mBreaks">0</i> 次</b></div>
+          <div><span>感应方式（计划）</span><b>顶面光感 + 压力传感</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="works-sec" id="works">
+    <span class="eyebrow">WORKS</span>
+    <h2 class="h2">宣传作品</h2>
+    <p class="sub">产品海报与演示视频（均由 3D 概念模型渲染派生）。</p>
+    <div class="works">
+      <div class="work"><div class="media"><img src="assets/poster_model.png" alt="产品海报"></div><div class="cap">产品海报 · 时间，交给一圈光。</div></div>
+      <div class="work"><div class="media"><video controls playsinline preload="metadata" poster="assets/video_cover_model.png"><source src="assets/demo.mp4" type="video/mp4">你的浏览器不支持嵌入视频。</video></div><div class="cap">概念演示视频 · 38 秒（3D 概念模型动画，非实物硬件）</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>拾刻智能生活工作室（构想） · SHIKE · FOCUS<br>本页为课程作业概念演示，不含登录、支付或个人信息收集。</div>
+    <div>概念设计 · 2026.12</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const embed = params.get('embed') === '1';
+  if(embed) document.body.classList.add('embed');
+
+  const head = document.getElementById('siteHead');
+  if(head){
+    const onScroll = () => head.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  }
+
+  const C = 2 * Math.PI * 150; // 942.48
+  const ring = document.getElementById('ring');
+  const timeTxt = document.getElementById('timeTxt');
+  const stateTxt = document.getElementById('stateTxt');
+  const mState = document.getElementById('mState');
+  const mBreaks = document.getElementById('mBreaks');
+  const mainBtn = document.getElementById('mainBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const chips = document.getElementById('chips');
+
+  let durationMin = parseInt(params.get('min') || '25', 10) || 25;
+  let state = 'idle';           // idle | running | paused | done
+  let breaks = parseInt(params.get('breaks') || '0', 10) || 0;
+  let elapsed = 0;              // seconds
+  let timer = null;
+
+  function fmt(s){ s = Math.max(0, Math.round(s)); const m = Math.floor(s/60), ss = s%60; return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'); }
+  function progress(){ return Math.min(1, elapsed / (durationMin*60)); }
+
+  function render(){
+    const p = (state === 'done') ? 1 : progress();
+    ring.style.strokeDashoffset = String(C * (1 - p));
+    const remain = durationMin*60 - elapsed;
+    timeTxt.textContent = fmt(state === 'done' ? 0 : remain);
+    const labels = {
+      idle:    ['等待手机放下', '等待中'],
+      running: ['专注中', '专注中'],
+      paused:  ['已暂停 · 手机拿起来了', '已暂停'],
+      done:    ['这一轮走完了', '完成']
+    };
+    stateTxt.textContent = labels[state][0];
+    mState.textContent = labels[state][1];
+    mBreaks.textContent = String(breaks);
+    mainBtn.textContent = ({idle:'放下手机，开始', running:'拿起手机', paused:'放回手机，继续', done:'再来一轮'})[state];
+    [...chips.children].forEach(c => c.classList.toggle('on', parseInt(c.dataset.min,10) === durationMin));
+  }
+
+  function tick(){
+    if(state !== 'running') return;
+    elapsed += 1;
+    if(elapsed >= durationMin*60){ elapsed = durationMin*60; state = 'done'; clearInterval(timer); timer = null; }
+    render();
+  }
+
+  function startTimer(){ if(!timer){ timer = setInterval(tick, 1000); } }
+  function stopTimer(){ clearInterval(timer); timer = null; }
+
+  function setState(s){
+    if(s === 'idle'){ state = 'idle'; elapsed = 0; breaks = 0; stopTimer(); }
+    else if(s === 'running'){ state = 'running'; startTimer(); }
+    else if(s === 'paused'){ state = 'paused'; stopTimer(); }
+    else if(s === 'done'){ state = 'done'; elapsed = durationMin*60; stopTimer(); }
+    render();
+  }
+
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if(!b) return;
+    if(state === 'running' || state === 'paused') return;
+    durationMin = parseInt(b.dataset.min,10); elapsed = 0; state = 'idle'; render();
+  });
+
+  mainBtn.addEventListener('click', () => {
+    if(state === 'idle'){ state = 'running'; startTimer(); }
+    else if(state === 'running'){ state = 'paused'; breaks += 1; stopTimer(); }
+    else if(state === 'paused'){ state = 'running'; startTimer(); }
+    else if(state === 'done'){ state = 'idle'; elapsed = 0; render(); return; }
+    render();
+  });
+
+  resetBtn.addEventListener('click', () => setState('idle'));
+
+  // URL preset for screenshots: ?demo=running|paused|done&p=0.42
+  const demo = params.get('demo');
+  if(demo){
+    durationMin = parseInt(params.get('min') || '60', 10) || 60;
+    const p = parseFloat(params.get('p') || '0.42');
+    elapsed = Math.round(durationMin*60*p);
+    state = demo;
+    render();
+  } else {
+    render();
+  }
+})();
+</script>
+</body>
+</html>
